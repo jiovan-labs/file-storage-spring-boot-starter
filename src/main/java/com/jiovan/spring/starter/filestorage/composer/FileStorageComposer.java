@@ -39,6 +39,12 @@ import com.jiovan.spring.starter.filestorage.exception.FileStorageException;
 /**
  * General file storage composer interface
  *
+ * <p>Declares the common contract shared by all supported storage backends, including
+ * existence checking, uploading, downloading, removing objects and resolving access URLs.
+ * Each storage type supplies its own implementation, and the underlying vendor client can be
+ * retrieved through {@link #getRawClient()} or {@link #getRawClientAs(Class)} when
+ * storage-specific operations are required.</p>
+ *
  * @author David Hsing
  */
 @SuppressWarnings("unused")
@@ -64,10 +70,27 @@ public interface FileStorageComposer {
         return false;
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object bytes content
+     * @param extension The file extension, will be lowercased
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable byte[] content, @Nullable String extension) throws FileStorageException {
         return uploadObject(content, extension, null, null);
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object bytes content
+     * @param extension The file extension, will be lowercased
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable byte[] content, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
         return uploadObject(content, extension, pathPrefix, null);
     }
@@ -93,14 +116,38 @@ public interface FileStorageComposer {
         }
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object file content
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable File content) throws FileStorageException {
         return uploadObject(content, null, null, null);
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object file content
+     * @param extension The file extension, will be lowercased, {@code null} means the same extension as the source file
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable File content, @Nullable String extension) throws FileStorageException {
         return uploadObject(content, extension, null, null);
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object file content
+     * @param extension The file extension, will be lowercased, {@code null} means the same extension as the source file
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable File content, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
         return uploadObject(content, extension, pathPrefix, null);
     }
@@ -126,14 +173,41 @@ public interface FileStorageComposer {
         }
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object string content, not the path of file
+     * @param extension The file extension, will be lowercased
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable String content, @Nullable String extension) throws FileStorageException {
         return uploadObject(content, extension, null, null, null);
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object string content, not the path of file
+     * @param extension The file extension, will be lowercased
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable String content, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
         return uploadObject(content, extension, pathPrefix, null, null);
     }
 
+    /**
+     * Returns an object key by uploading content
+     *
+     * @param content The object string content, not the path of file
+     * @param extension The file extension, will be lowercased
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param metadataProvider The metadata provider for prepared put request, the source depends on the storage type, currently ignored
+     *
+     * @return an object key by uploading content
+     */
     default String uploadObject(@Nullable String content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
         return uploadObject(content, extension, pathPrefix, null, null);
     }
@@ -161,10 +235,27 @@ public interface FileStorageComposer {
         }
     }
 
+    /**
+     * Returns an object key by uploading an input stream
+     *
+     * @param content The object input stream content
+     * @param extension The file extension, will be lowercased
+     *
+     * @return an object key by uploading an input stream
+     */
     default String uploadObject(@Nullable InputStream content, @Nullable String extension) throws FileStorageException {
         return uploadObject(content, extension, null, null);
     }
 
+    /**
+     * Returns an object key by uploading an input stream
+     *
+     * @param content The object input stream content
+     * @param extension The file extension, will be lowercased
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     *
+     * @return an object key by uploading an input stream
+     */
     default String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
         return uploadObject(content, extension, pathPrefix, null);
     }
