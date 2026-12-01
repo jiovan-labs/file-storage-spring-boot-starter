@@ -32,6 +32,7 @@ import com.jiovan.plexus.common.toolkit.util.FilenamePlainWraps;
 import com.jiovan.plexus.common.toolkit.util.LocalDateWraps;
 import com.jiovan.plexus.common.toolkit.util.StringUtilsWraps;
 import com.jiovan.spring.starter.filestorage.enumeration.FileStorageType;
+import com.jiovan.spring.starter.filestorage.structure.Bucket;
 
 
 /**
@@ -192,5 +193,20 @@ public abstract class FileObjectStorageUtils {
             builder.append(CharVariantConst.DOT).append(extension.toLowerCase());
         }
         return builder.toString();
+    }
+
+    /**
+     * Returns the bucket name to use for a storage operation
+     * <p>
+     * An explicitly required bucket always wins, otherwise the bucket configured for the current storage type is used.
+     *
+     * @param bucket The bucket explicitly required for the operation, can be null
+     * @param defaultBucket The bucket configured for the current storage type, can be null
+     *
+     * @return the bucket name to use, or {@code null} if neither of them is available
+     */
+    @Nullable
+    public static String resolveBucketName(@Nullable Bucket bucket, @Nullable String defaultBucket) {
+        return StringUtils.defaultIfBlank((bucket == null) ? null : bucket.getName(), defaultBucket);
     }
 }

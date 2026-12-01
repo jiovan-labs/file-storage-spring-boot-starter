@@ -35,11 +35,26 @@ import lombok.Getter;
 public class FileStorageUploadedEvent extends ApplicationEvent {
     private final String pathPrefix;
     private final FileStorageType storageType;
+    @Nullable
+    private final String bucket;
 
     public FileStorageUploadedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType) {
+        this(objectKey, pathPrefix, storageType, null);
+    }
+
+    /**
+     * Creates an upload event with the bucket the object has been uploaded to
+     *
+     * @param objectKey The object key of the uploaded file
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param storageType The storage type of the uploaded file
+     * @param bucket The bucket the object has been uploaded to, {@code null} means no bucket involved
+     */
+    public FileStorageUploadedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType, @Nullable String bucket) {
         super(objectKey);
         this.pathPrefix = pathPrefix;
         this.storageType = storageType;
+        this.bucket = bucket;
     }
 
     /**

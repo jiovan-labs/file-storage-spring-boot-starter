@@ -46,6 +46,7 @@ import com.jiovan.spring.starter.filestorage.event.FileStorageRemovedEvent;
 import com.jiovan.spring.starter.filestorage.event.FileStorageUploadedEvent;
 import com.jiovan.spring.starter.filestorage.exception.FileStorageException;
 import com.jiovan.spring.starter.filestorage.property.AliyunFileStorageProperties;
+import com.jiovan.spring.starter.filestorage.structure.Bucket;
 import com.jiovan.spring.starter.filestorage.util.AliyunOssConfigUtils;
 import com.jiovan.spring.starter.filestorage.util.FileObjectStorageUtils;
 import lombok.RequiredArgsConstructor;
@@ -74,12 +75,18 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
     }
 
     @Override
-    public boolean existsBucket() {
-        if (StringUtils.isBlank(properties.getBucket())) {
+    public String getDefaultBucket() {
+        return properties.getBucket();
+    }
+
+    @Override
+    public boolean existsBucket(@Nullable Bucket bucket) {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (StringUtils.isBlank(bucketName)) {
             return false;
         }
         try {
-            return ossClient.doesBucketExist(properties.getBucket());
+            return ossClient.doesBucketExist(bucketName);
         } catch (Exception ignored) {
         }
         return false;
@@ -87,8 +94,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
 
     @Override
     @SuppressWarnings("DuplicatedCode")
-    public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
+    public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return false;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -96,7 +104,7 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
             return false;
         }
         try {
-            return ossClient.doesObjectExist(properties.getBucket(), objectPath);
+            return ossClient.doesObjectExist(bucketName, objectPath);
         } catch (Exception ignored) {
         }
         return false;
@@ -104,8 +112,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
 
     @Override
     @SuppressWarnings("DuplicatedCode")
-    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
-        if (content == null || StringUtils.isBlank(properties.getBucket())) {
+    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (content == null || StringUtils.isBlank(bucketName)) {
             return null;
         }
         String serialId = JdkUuidGenerator.getRandomId();
@@ -119,12 +128,12 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
                 metadataProvider.accept(objectMetadata);
             }
             // Use objectPath instead of objectKey to avoid the problem of all objects are under the root bucket
-            PutObjectRequest request = new PutObjectRequest(properties.getBucket(), objectPath, content, objectMetadata);
+            PutObjectRequest request = new PutObjectRequest(bucketName, objectPath, content, objectMetadata);
             Callback callback = AliyunOssConfigUtils.callback(properties);
             ObjectUtilsWraps.ifNotNull(callback, request::setCallback);
             ossClient.putObject(request);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN));
+                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, bucketName));
             }
             return objectKey;
         } catch (Exception ex) {
@@ -133,8 +142,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
     }
 
     @Override
-    public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
+    public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -142,7 +152,7 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
             return null;
         }
         try {
-            OSSObject ossObject = ossClient.getObject(properties.getBucket(), objectPath);
+            OSSObject ossObject = ossClient.getObject(bucketName, objectPath);
             return ossObject.getObjectContent();
         } catch (Exception ex) {
             throw new FileStorageException(ex);
@@ -151,8 +161,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
 
     @Override
     @SuppressWarnings("DataFlowIssue")
-    public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
+    public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -160,9 +171,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
             return;
         }
         try {
-            ossClient.deleteObject(properties.getBucket(), objectPath);
+            ossClient.deleteObject(bucketName, objectPath);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN));
+                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, bucketName));
             }
         } catch (Exception ex) {
             throw new FileStorageException(ex);
@@ -170,8 +181,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
     }
 
     @Override
-    public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
+    public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket) {
+        String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
+        if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -179,11 +191,11 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
             return null;
         }
         if (DurationUtilsWraps.isNotPositive(expiration)) {
-            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.ALIYUN, objectPath, properties.getDomain(), properties.getEndpoint(), properties.getBucket(), BooleanUtils.isTrue(properties.getSslEnabled()));
+            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.ALIYUN, objectPath, properties.getDomain(), properties.getEndpoint(), bucketName, BooleanUtils.isTrue(properties.getSslEnabled()));
         }
         Date expiryDate = JdkDateWraps.plusTemporal(JdkDateWraps.getCurrentDateTime(), expiration);
         try {
-            return ossClient.generatePresignedUrl(properties.getBucket(), objectPath, expiryDate).toString();
+            return ossClient.generatePresignedUrl(bucketName, objectPath, expiryDate).toString();
         } catch (Exception ignored) {
         }
         return null;

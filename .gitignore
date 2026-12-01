@@ -44,17 +44,17 @@ out/
 .classpath
 .project
 
-# Myeclipse
+# MyEclipse
 .myeclipse
 
-# Intellij IDEA
+# IntelliJ IDEA
 .idea/
 *.iml
 
 # Maven
 target/
 
-# Jrebel
+# JRebel
 rebel.xml
 
 # NPM
@@ -63,7 +63,7 @@ node_modules/
 # Dist folder
 dist/
 
-# Proguard folder
+# ProGuard
 proguard/
 
 # Visual Studio Code

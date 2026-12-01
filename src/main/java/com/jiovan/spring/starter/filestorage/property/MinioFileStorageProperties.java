@@ -24,7 +24,7 @@ import lombok.ToString;
 
 
 /**
- * Properties for minio storage
+ * Properties for MinIO storage
  *
  * @author David Hsing
  */

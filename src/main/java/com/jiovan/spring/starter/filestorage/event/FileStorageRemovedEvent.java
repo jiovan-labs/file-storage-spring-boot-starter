@@ -35,11 +35,26 @@ import lombok.Getter;
 public class FileStorageRemovedEvent extends ApplicationEvent {
     private final String pathPrefix;
     private final FileStorageType storageType;
+    @Nullable
+    private final String bucket;
 
     public FileStorageRemovedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType) {
+        this(objectKey, pathPrefix, storageType, null);
+    }
+
+    /**
+     * Creates a removal event with the bucket the object has been removed from
+     *
+     * @param objectKey The object key of the removed file
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param storageType The storage type of the removed file
+     * @param bucket The bucket the object has been removed from, {@code null} means no bucket involved
+     */
+    public FileStorageRemovedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType, @Nullable String bucket) {
         super(objectKey);
         this.pathPrefix = pathPrefix;
         this.storageType = storageType;
+        this.bucket = bucket;
     }
 
     /**

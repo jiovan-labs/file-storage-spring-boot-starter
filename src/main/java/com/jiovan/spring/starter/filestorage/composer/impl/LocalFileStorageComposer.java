@@ -44,6 +44,7 @@ import com.jiovan.spring.starter.filestorage.event.FileStorageRemovedEvent;
 import com.jiovan.spring.starter.filestorage.event.FileStorageUploadedEvent;
 import com.jiovan.spring.starter.filestorage.exception.FileStorageException;
 import com.jiovan.spring.starter.filestorage.property.LocalFileStorageProperties;
+import com.jiovan.spring.starter.filestorage.structure.Bucket;
 import com.jiovan.spring.starter.filestorage.util.FileObjectStorageUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -51,6 +52,18 @@ import lombok.Setter;
 
 /**
  * File storage composer for local file
+ *
+ * <p>Local file storage has no concept of a bucket, so the {@link Bucket} parameter of every
+ * operation only exists to satisfy the common {@link FileStorageComposer} contract and is
+ * ignored on purpose: an object is always resolved against the entry path of the properties,
+ * whichever bucket is given.</p>
+ *
+ * <p>Therefore {@code getDefaultBucket()} is {@code null} and {@code existsBucket(...)} is
+ * always {@code false}, which keeps the "no bucket" semantics visible to the caller instead of
+ * pretending that a bucket exists. Events published by this composer carry no bucket either.</p>
+ *
+ * <p>If separated namespaces are really needed, configure a different entry path and register
+ * another instance rather than passing a bucket.</p>
  *
  * @author David Hsing
  */
@@ -79,7 +92,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     }
 
     @Override
-    public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix) {
+    public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) {
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return false;
@@ -93,7 +106,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     }
 
     @Override
-    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
+    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
         if (content == null) {
             return null;
         }
@@ -115,7 +128,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     }
 
     @Override
-    public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
+    public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
@@ -130,7 +143,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     @SuppressWarnings("DataFlowIssue")
-    public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
+    public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return;
@@ -147,7 +160,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     }
 
     @Override
-    public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration) {
+    public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket) {
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
