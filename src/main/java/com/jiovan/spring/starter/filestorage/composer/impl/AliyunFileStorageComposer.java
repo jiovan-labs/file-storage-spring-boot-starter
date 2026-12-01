@@ -64,6 +64,9 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
     private final AliyunFileStorageProperties properties;
     private final boolean concatDate;
     private final boolean publishEvent;
+
+    @Nullable
+    private Bucket defaultBucket;
     private OSS ossClient;
 
     @Setter
@@ -71,12 +74,14 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
 
     @Override
     public void afterPropertiesSet() throws Exception {
+        defaultBucket = Bucket.ofNullable(properties.getBucket());
         ossClient = AliyunOssConfigUtils.ossClient(properties);
     }
 
+    @Nullable
     @Override
-    public String getDefaultBucket() {
-        return properties.getBucket();
+    public Bucket getDefaultBucket() {
+        return defaultBucket;
     }
 
     @Override

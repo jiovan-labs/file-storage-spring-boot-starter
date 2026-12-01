@@ -65,13 +65,13 @@ import com.jiovan.spring.starter.filestorage.structure.Bucket;
 @SuppressWarnings("unused")
 public interface FileStorageComposer {
     /**
-     * Returns the name of the bucket configured for the current storage type, which is used by
-     * every operation invoked without a {@link Bucket}
+     * Returns the bucket configured for the current storage type, which is used by every
+     * operation invoked without a {@link Bucket}
      *
-     * @return the configured bucket name, or {@code null} if the storage type has no bucket concept
+     * @return the configured bucket, or {@code null} if the storage type has no bucket concept
      */
     @Nullable
-    default String getDefaultBucket() {
+    default Bucket getDefaultBucket() {
         return null;
     }
 

@@ -36,6 +36,7 @@ import lombok.Getter;
 public class FileStorageRemovedEvent extends ApplicationEvent {
     private final String pathPrefix;
     private final FileStorageType storageType;
+
     @Nullable
     private final Bucket bucket;
 

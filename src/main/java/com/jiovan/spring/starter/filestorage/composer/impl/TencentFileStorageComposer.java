@@ -62,6 +62,9 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
     private final TencentFileStorageProperties properties;
     private final boolean concatDate;
     private final boolean publishEvent;
+
+    @Nullable
+    private Bucket defaultBucket;
     private COSClient cosClient;
 
     @Setter
@@ -69,12 +72,14 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
 
     @Override
     public void afterPropertiesSet() throws Exception {
+        defaultBucket = Bucket.ofNullable(properties.getBucket());
         cosClient = TencentCosConfigUtils.cosClient(properties);
     }
 
+    @Nullable
     @Override
-    public String getDefaultBucket() {
-        return properties.getBucket();
+    public Bucket getDefaultBucket() {
+        return defaultBucket;
     }
 
     @Override

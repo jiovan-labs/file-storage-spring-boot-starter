@@ -71,6 +71,9 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
     private final MinioFileStorageProperties properties;
     private final boolean concatDate;
     private final boolean publishEvent;
+
+    @Nullable
+    private Bucket defaultBucket;
     private MinioClient minioClient;
 
     @Setter
@@ -78,12 +81,14 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public void afterPropertiesSet() throws Exception {
+        defaultBucket = Bucket.ofNullable(properties.getBucket());
         minioClient = MinioConfigWraps.minioClient(properties);
     }
 
+    @Nullable
     @Override
-    public String getDefaultBucket() {
-        return properties.getBucket();
+    public Bucket getDefaultBucket() {
+        return defaultBucket;
     }
 
     @Override

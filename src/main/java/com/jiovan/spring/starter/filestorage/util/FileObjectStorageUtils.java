@@ -206,7 +206,8 @@ public abstract class FileObjectStorageUtils {
      * @return the bucket name to use, or {@code null} if neither of them is available
      */
     @Nullable
-    public static String resolveBucketName(@Nullable Bucket bucket, @Nullable String defaultBucket) {
-        return StringUtils.defaultIfBlank((bucket == null) ? null : bucket.getName(), defaultBucket);
+    public static String resolveBucketName(@Nullable Bucket bucket, @Nullable Bucket defaultBucket) {
+        Bucket target = (bucket == null) ? defaultBucket : bucket;
+        return (target == null) ? null : target.getName();
     }
 }
