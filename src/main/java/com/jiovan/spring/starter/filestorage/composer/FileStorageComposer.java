@@ -324,6 +324,19 @@ public interface FileStorageComposer {
     void removeObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException;
 
     /**
+     * Removes an object in the storage quietly
+     *
+     * @param objectKey The object key identifier
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     */
+    default void removeObjectQuietly(@Nullable String objectKey, @Nullable String pathPrefix) {
+        try {
+            removeObject(objectKey, pathPrefix);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /**
      * Returns the object access URL
      *
      * @param objectKey The object key identifier
