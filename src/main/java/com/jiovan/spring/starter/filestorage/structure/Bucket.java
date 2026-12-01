@@ -17,6 +17,8 @@
 package com.jiovan.spring.starter.filestorage.structure;
 
 
+import java.io.Serial;
+import java.io.Serializable;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
@@ -45,7 +47,10 @@ import lombok.Getter;
 @Getter
 @EqualsAndHashCode
 @SuppressWarnings("unused")
-public final class Bucket {
+public final class Bucket implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     @Nonnull
     private final String name;
 

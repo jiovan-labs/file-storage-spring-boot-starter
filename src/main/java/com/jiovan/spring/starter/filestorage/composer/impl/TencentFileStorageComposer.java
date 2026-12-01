@@ -129,7 +129,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
             PutObjectRequest request = new PutObjectRequest(bucketName, objectPath, content, objectMetadata);
             cosClient.putObject(request);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.TENCENT, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.TENCENT, Bucket.ofNullable(bucketName)));
             }
             return objectKey;
         } catch (Exception ex) {
@@ -169,7 +169,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
         try {
             cosClient.deleteObject(bucketName, objectPath);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.TENCENT, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.TENCENT, Bucket.ofNullable(bucketName)));
             }
         } catch (Exception ex) {
             throw new FileStorageException(ex);

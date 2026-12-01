@@ -137,7 +137,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectPath).stream(content, -1L, -1L).headers(headers).build();
             minioClient.putObject(objectArgs);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.MINIO, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.MINIO, Bucket.ofNullable(bucketName)));
             }
             return objectKey;
         } catch (Exception ex) {
@@ -178,7 +178,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             RemoveObjectArgs objectArgs = RemoveObjectArgs.builder().bucket(bucketName).object(objectPath).build();
             minioClient.removeObject(objectArgs);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.MINIO, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.MINIO, Bucket.ofNullable(bucketName)));
             }
         } catch (Exception ex) {
             throw new FileStorageException(ex);

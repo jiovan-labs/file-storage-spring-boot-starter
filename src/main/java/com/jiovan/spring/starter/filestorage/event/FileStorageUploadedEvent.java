@@ -22,6 +22,7 @@ import jakarta.annotation.Nullable;
 import org.springframework.context.ApplicationEvent;
 import com.jiovan.plexus.common.toolkit.util.ObjectUtilsWraps;
 import com.jiovan.spring.starter.filestorage.enumeration.FileStorageType;
+import com.jiovan.spring.starter.filestorage.structure.Bucket;
 import lombok.Getter;
 
 
@@ -36,7 +37,7 @@ public class FileStorageUploadedEvent extends ApplicationEvent {
     private final String pathPrefix;
     private final FileStorageType storageType;
     @Nullable
-    private final String bucket;
+    private final Bucket bucket;
 
     public FileStorageUploadedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType) {
         this(objectKey, pathPrefix, storageType, null);
@@ -50,7 +51,7 @@ public class FileStorageUploadedEvent extends ApplicationEvent {
      * @param storageType The storage type of the uploaded file
      * @param bucket The bucket the object has been uploaded to, {@code null} means no bucket involved
      */
-    public FileStorageUploadedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType, @Nullable String bucket) {
+    public FileStorageUploadedEvent(@Nonnull String objectKey, @Nullable String pathPrefix, @Nonnull FileStorageType storageType, @Nullable Bucket bucket) {
         super(objectKey);
         this.pathPrefix = pathPrefix;
         this.storageType = storageType;

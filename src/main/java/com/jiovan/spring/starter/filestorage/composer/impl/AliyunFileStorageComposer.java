@@ -133,7 +133,7 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
             ObjectUtilsWraps.ifNotNull(callback, request::setCallback);
             ossClient.putObject(request);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, Bucket.ofNullable(bucketName)));
             }
             return objectKey;
         } catch (Exception ex) {
@@ -173,7 +173,7 @@ public class AliyunFileStorageComposer implements FileStorageComposer, Applicati
         try {
             ossClient.deleteObject(bucketName, objectPath);
             if (publishEvent) {
-                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, bucketName));
+                applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.ALIYUN, Bucket.ofNullable(bucketName)));
             }
         } catch (Exception ex) {
             throw new FileStorageException(ex);
