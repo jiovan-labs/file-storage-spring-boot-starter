@@ -48,6 +48,9 @@ public class AliyunFileStorageProperties implements Serializable {
      * The endpoint of OSS service
      * <p>
      * For example: {@code "https://oss-cn-beijing.aliyuncs.com"} or {@code "oss-cn-beijing.aliyuncs.com"}
+     * <p>
+     * Aliyun EOS (edge object storage) shares the same OSS API, use its unified endpoint
+     * {@code "https://eos.aliyuncs.com"} instead, note that EOS only supports public access
      */
     private String endpoint;
 
@@ -62,16 +65,23 @@ public class AliyunFileStorageProperties implements Serializable {
     private String accessKeySecret;
 
     /**
-     * The region of the OSS service
+     * The region of the OSS service, only used by V4 signature
      * <p>
      * For example: "cn-beijing"
+     * <p>
+     * The client uses V1 signature by default, where the region is not needed because the
+     * endpoint itself already contains it. It is not required for Aliyun EOS either, since EOS
+     * is reached through the unified endpoint {@code "https://eos.aliyuncs.com"} and has no
+     * region-specific endpoint
      */
     private String region;
 
     /**
      * The name of the bucket to store files
+     * <p>
+     * Optional. If not set, the bucket will not be created or configured automatically
      */
-    private String bucketName;
+    private String bucket;
 
     /**
      * The domain of endpoint for accessing files

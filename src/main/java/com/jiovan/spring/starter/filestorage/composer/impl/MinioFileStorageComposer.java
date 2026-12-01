@@ -32,14 +32,6 @@ import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.ApplicationEventPublisherAware;
-import io.minio.BucketExistsArgs;
-import io.minio.GetObjectArgs;
-import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
-import io.minio.RemoveObjectArgs;
-import io.minio.StatObjectArgs;
-import io.minio.Http;
 import com.jiovan.plexus.common.toolkit.constant.CharVariantConst;
 import com.jiovan.plexus.common.toolkit.enumeration.InetProtocolType;
 import com.jiovan.plexus.common.toolkit.identity.JdkUuidGenerator;
@@ -55,6 +47,14 @@ import com.jiovan.spring.starter.filestorage.event.FileStorageUploadedEvent;
 import com.jiovan.spring.starter.filestorage.exception.FileStorageException;
 import com.jiovan.spring.starter.filestorage.property.MinioFileStorageProperties;
 import com.jiovan.spring.starter.filestorage.util.FileObjectStorageUtils;
+import io.minio.BucketExistsArgs;
+import io.minio.GetObjectArgs;
+import io.minio.GetPresignedObjectUrlArgs;
+import io.minio.Http;
+import io.minio.MinioClient;
+import io.minio.PutObjectArgs;
+import io.minio.RemoveObjectArgs;
+import io.minio.StatObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
@@ -82,11 +82,11 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public boolean existsBucket() {
-        if (StringUtils.isBlank(properties.getBucketName())) {
+        if (StringUtils.isBlank(properties.getBucket())) {
             return false;
         }
         try {
-            return minioClient.bucketExists(BucketExistsArgs.builder().bucket(properties.getBucketName()).build());
+            return minioClient.bucketExists(BucketExistsArgs.builder().bucket(properties.getBucket()).build());
         } catch (Exception ignored) {
         }
         return false;
@@ -94,7 +94,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return false;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -102,7 +102,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             return false;
         }
         try {
-            StatObjectArgs objectArgs = StatObjectArgs.builder().bucket(properties.getBucketName()).object(objectPath).build();
+            StatObjectArgs objectArgs = StatObjectArgs.builder().bucket(properties.getBucket()).object(objectPath).build();
             minioClient.statObject(objectArgs);
             return true;
         } catch (Exception ignored) {
@@ -113,7 +113,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
     @Override
     @SuppressWarnings("DuplicatedCode")
     public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
-        if (content == null || StringUtils.isBlank(properties.getBucketName())) {
+        if (content == null || StringUtils.isBlank(properties.getBucket())) {
             return null;
         }
         String serialId = JdkUuidGenerator.getRandomId();
@@ -125,7 +125,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             if (metadataProvider != null) {
                 metadataProvider.accept(headers);
             }
-            PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(properties.getBucketName()).object(objectPath).stream(content, -1L, -1L).headers(headers).build();
+            PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(properties.getBucket()).object(objectPath).stream(content, -1L, -1L).headers(headers).build();
             minioClient.putObject(objectArgs);
             if (publishEvent) {
                 applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.MINIO));
@@ -138,7 +138,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -146,7 +146,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             return null;
         }
         try {
-            GetObjectArgs objectArgs = GetObjectArgs.builder().bucket(properties.getBucketName()).object(objectPath).build();
+            GetObjectArgs objectArgs = GetObjectArgs.builder().bucket(properties.getBucket()).object(objectPath).build();
             return minioClient.getObject(objectArgs);
         } catch (Exception ex) {
             throw new FileStorageException(ex);
@@ -156,7 +156,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
     @Override
     @SuppressWarnings("DataFlowIssue")
     public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -164,7 +164,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             return;
         }
         try {
-            RemoveObjectArgs objectArgs = RemoveObjectArgs.builder().bucket(properties.getBucketName()).object(objectPath).build();
+            RemoveObjectArgs objectArgs = RemoveObjectArgs.builder().bucket(properties.getBucket()).object(objectPath).build();
             minioClient.removeObject(objectArgs);
             if (publishEvent) {
                 applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.MINIO));
@@ -177,7 +177,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
     @Override
     @SuppressWarnings("DataFlowIssue")
     public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -189,10 +189,10 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             if (!StringUtils.contains(endpoint, CharVariantConst.COLON)) {
                 endpoint = StringUtils.join(endpoint, CharVariantConst.COLON, ObjectUtils.getIfNull(properties.getPort(), 9000));
             }
-            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.MINIO, objectPath, properties.getDomain(), endpoint, properties.getBucketName(), BooleanUtils.isTrue(properties.getSslEnabled()));
+            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.MINIO, objectPath, properties.getDomain(), endpoint, properties.getBucket(), BooleanUtils.isTrue(properties.getSslEnabled()));
         }
         try {
-            GetPresignedObjectUrlArgs objectArgs = GetPresignedObjectUrlArgs.builder().bucket(properties.getBucketName()).object(objectPath).method(Http.Method.GET).expiry(DurationUtilsWraps.toSecondsInteger(expiration)).build();
+            GetPresignedObjectUrlArgs objectArgs = GetPresignedObjectUrlArgs.builder().bucket(properties.getBucket()).object(objectPath).method(Http.Method.GET).expiry(DurationUtilsWraps.toSecondsInteger(expiration)).build();
             String url = minioClient.getPresignedObjectUrl(objectArgs);
             return StringUtils.isBlank(properties.getDomain()) ? url : UriUtilsWraps.replaceSchemaHostPort(url, properties.getDomain());
         } catch (Exception ignored) {

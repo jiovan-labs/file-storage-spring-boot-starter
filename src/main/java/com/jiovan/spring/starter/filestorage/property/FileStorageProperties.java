@@ -70,7 +70,7 @@ public class FileStorageProperties implements Serializable {
     private final LocalFileStorageProperties local = new LocalFileStorageProperties();
 
     /**
-     * The properties of minio storage
+     * The properties of MinIO storage
      */
     @NestedConfigurationProperty
     private final MinioFileStorageProperties minio = new MinioFileStorageProperties();

@@ -33,23 +33,29 @@ jiovan:
             port: 9000
             access-key: 'minio'
             secret-key: 'minio123'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
         aliyun:
             endpoint: 'https://oss-cn-beijing.aliyuncs.com'
             access-key: 'your-access-key'
             secret-key: 'your-secret-key'
             region: 'cn-beijing'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
         tencent:
             endpoint: 'https://cos.ap-beijing.myqcloud.com'
             secret-id: 'your-secret-id'
             secret-key: 'your-secret-key'
             region: 'ap-beijing'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
 ```
+
+> 關於阿里雲 OSS / EOS：
+>
+> - `endpoint`：OSS 使用帶地域的存取點，例如 `https://oss-cn-beijing.aliyuncs.com`
+> - EOS（協同儲存）使用同一套 OSS API，但只提供統一存取點 `https://eos.aliyuncs.com`，僅支援公網存取，沒有內網存取點
+> - `region`：對 OSS 是選填的，客戶端預設使用 V1 簽章，地域資訊已包含在 `endpoint` 中；僅在使用 V4 簽章時才會用到；使用 EOS 時無需設定
 
 - 隨後在程式碼中即可使用 `FileStorageComposer` 存取檔案
 

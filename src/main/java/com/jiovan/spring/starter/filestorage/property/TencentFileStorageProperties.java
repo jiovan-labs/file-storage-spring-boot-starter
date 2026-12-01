@@ -68,9 +68,11 @@ public class TencentFileStorageProperties implements Serializable {
     private String region;
 
     /**
-     * Bucket name
+     * The name of the bucket to store files
+     * <p>
+     * Optional. If not set, the bucket will not be created or configured automatically
      */
-    private String bucketName;
+    private String bucket;
 
     /**
      * The domain of endpoint for accessing files

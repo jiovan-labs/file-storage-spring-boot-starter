@@ -77,12 +77,12 @@ public abstract class AliyunOssConfigUtils {
             }
         }
         OSS ossClient = new OSSClientBuilder().build(properties.getEndpoint(), provider, configuration);
-        if (StringUtils.isNotBlank(properties.getBucketName())) {
-            if (BooleanUtils.isTrue(properties.getAutoCreateBucket()) && !ossClient.doesBucketExist(properties.getBucketName())) {
-                ossClient.createBucket(properties.getBucketName());
+        if (StringUtils.isNotBlank(properties.getBucket())) {
+            if (BooleanUtils.isTrue(properties.getAutoCreateBucket()) && !ossClient.doesBucketExist(properties.getBucket())) {
+                ossClient.createBucket(properties.getBucket());
             }
             if (properties.getAccessControl() != null && properties.getAccessControl() != CannedAccessControlList.Unknown) {
-                ossClient.setBucketAcl(properties.getBucketName(), properties.getAccessControl());
+                ossClient.setBucketAcl(properties.getBucket(), properties.getAccessControl());
             }
         }
         return ossClient;

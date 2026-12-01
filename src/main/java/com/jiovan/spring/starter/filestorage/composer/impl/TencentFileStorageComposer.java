@@ -73,11 +73,11 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
 
     @Override
     public boolean existsBucket() {
-        if (StringUtils.isBlank(properties.getBucketName())) {
+        if (StringUtils.isBlank(properties.getBucket())) {
             return false;
         }
         try {
-            return cosClient.doesBucketExist(properties.getBucketName());
+            return cosClient.doesBucketExist(properties.getBucket());
         } catch (Exception ignored) {
         }
         return false;
@@ -86,7 +86,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
     @Override
     @SuppressWarnings("DuplicatedCode")
     public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return false;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -94,7 +94,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
             return false;
         }
         try {
-            return cosClient.doesObjectExist(properties.getBucketName(), objectPath);
+            return cosClient.doesObjectExist(properties.getBucket(), objectPath);
         } catch (Exception ignored) {
         }
         return false;
@@ -103,7 +103,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
     @Override
     @SuppressWarnings("DuplicatedCode")
     public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
-        if (content == null || StringUtils.isBlank(properties.getBucketName())) {
+        if (content == null || StringUtils.isBlank(properties.getBucket())) {
             return null;
         }
         String serialId = JdkUuidGenerator.getRandomId();
@@ -117,7 +117,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
                 metadataProvider.accept(objectMetadata);
             }
             // Use objectPath instead of objectKey to avoid the problem of all objects are under the root bucket
-            PutObjectRequest request = new PutObjectRequest(properties.getBucketName(), objectPath, content, objectMetadata);
+            PutObjectRequest request = new PutObjectRequest(properties.getBucket(), objectPath, content, objectMetadata);
             cosClient.putObject(request);
             if (publishEvent) {
                 applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.TENCENT));
@@ -130,7 +130,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
 
     @Override
     public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -138,7 +138,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
             return null;
         }
         try {
-            COSObject cosObject = cosClient.getObject(properties.getBucketName(), objectPath);
+            COSObject cosObject = cosClient.getObject(properties.getBucket(), objectPath);
             return cosObject.getObjectContent();
         } catch (Exception ex) {
             throw new FileStorageException(ex);
@@ -148,7 +148,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
     @Override
     @SuppressWarnings("DataFlowIssue")
     public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix) throws FileStorageException {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -156,7 +156,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
             return;
         }
         try {
-            cosClient.deleteObject(properties.getBucketName(), objectPath);
+            cosClient.deleteObject(properties.getBucket(), objectPath);
             if (publishEvent) {
                 applicationEventPublisher.publishEvent(new FileStorageRemovedEvent(objectKey, pathPrefix, FileStorageType.TENCENT));
             }
@@ -167,7 +167,7 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
 
     @Override
     public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration) {
-        if (StringUtils.isAnyBlank(objectKey, properties.getBucketName())) {
+        if (StringUtils.isAnyBlank(objectKey, properties.getBucket())) {
             return null;
         }
         String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
@@ -175,11 +175,11 @@ public class TencentFileStorageComposer implements FileStorageComposer, Applicat
             return null;
         }
         if (DurationUtilsWraps.isNotPositive(expiration)) {
-            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.TENCENT, objectPath, properties.getDomain(), properties.getEndpoint(), properties.getBucketName(), BooleanUtils.isTrue(properties.getSslEnabled()));
+            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.TENCENT, objectPath, properties.getDomain(), properties.getEndpoint(), properties.getBucket(), BooleanUtils.isTrue(properties.getSslEnabled()));
         }
         Date expiryDate = JdkDateWraps.plusTemporal(JdkDateWraps.getCurrentDateTime(), expiration);
         try {
-            return cosClient.generatePresignedUrl(properties.getBucketName(), objectPath, expiryDate).toString();
+            return cosClient.generatePresignedUrl(properties.getBucket(), objectPath, expiryDate).toString();
         } catch (Exception ignored) {
         }
         return null;

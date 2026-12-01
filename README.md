@@ -33,23 +33,29 @@ jiovan:
             port: 9000
             access-key: 'minio'
             secret-key: 'minio123'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
         aliyun:
             endpoint: 'https://oss-cn-beijing.aliyuncs.com'
             access-key: 'your-access-key'
             secret-key: 'your-secret-key'
             region: 'cn-beijing'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
         tencent:
             endpoint: 'https://cos.ap-beijing.myqcloud.com'
             secret-id: 'your-secret-id'
             secret-key: 'your-secret-key'
             region: 'ap-beijing'
-            bucket-name: 'demo-bucket'
+            bucket: 'demo-bucket'
             access-control: 'public-read'
 ```
+
+> About Aliyun OSS / EOS:
+>
+> - `endpoint`: OSS uses a region-specific endpoint, for example `https://oss-cn-beijing.aliyuncs.com`
+> - EOS (edge object storage) shares the same OSS API, but only exposes the unified endpoint `https://eos.aliyuncs.com`, which supports public access only and has no internal endpoint
+> - `region`: optional for OSS, because the client uses V1 signature by default and the endpoint already contains the region, it is only used by V4 signature, and it is not needed at all for EOS
 
 - Then, in your code, you can use `FileStorageComposer` to store and retrieve files
 

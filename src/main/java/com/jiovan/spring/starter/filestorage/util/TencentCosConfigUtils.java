@@ -80,12 +80,12 @@ public abstract class TencentCosConfigUtils {
         StringUtilsWraps.ifNotBlank(properties.getUserAgent(), clientConfig::setUserAgent);
         ObjectUtilsWraps.ifNotNull(properties.getSignExpired(), item -> clientConfig.setSignExpired(item.getSeconds()));
         COSClient cosClient = new COSClient(credentials, clientConfig);
-        if (StringUtils.isNotBlank(properties.getBucketName())) {
-            if (BooleanUtils.isTrue(properties.getAutoCreateBucket()) && !cosClient.doesBucketExist(properties.getBucketName())) {
-                cosClient.createBucket(properties.getBucketName());
+        if (StringUtils.isNotBlank(properties.getBucket())) {
+            if (BooleanUtils.isTrue(properties.getAutoCreateBucket()) && !cosClient.doesBucketExist(properties.getBucket())) {
+                cosClient.createBucket(properties.getBucket());
             }
             if (properties.getAccessControl() != null) {
-                cosClient.setBucketAcl(properties.getBucketName(), properties.getAccessControl());
+                cosClient.setBucketAcl(properties.getBucket(), properties.getAccessControl());
             }
         }
         return cosClient;
