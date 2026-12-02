@@ -178,7 +178,7 @@ public abstract class FileObjectStorageUtils {
             builder.append(objectKey);
             return builder.toString();
         }
-        String extension = ArrayUtilsWraps.forEachIndexingTailing(array, (index, item) -> {
+        String extension = ArrayUtilsWraps.forEachIndexedTailed(array, (index, item) -> {
             if (index == 0 && array.length > 2) {
                 LocalDate date = LocalDateWraps.parseDateQuietly(item, TemporalFormatConst.RAW_YYYYMMDD);
                 builder.append((date == null) ? item : LocalDateWraps.formatDate(date, TemporalFormatConst.EUR_YYYYMMDD));
