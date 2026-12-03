@@ -635,9 +635,44 @@ public interface FileStorageComposer {
      * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
      */
     default void removeObjectQuietly(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) {
+        if (StringUtils.isBlank(objectKey)) {
+            return;
+        }
         try {
             removeObject(objectKey, pathPrefix, bucket);
         } catch (Exception ignored) {
+        }
+    }
+
+    /**
+     * Removes objects in the configured bucket quietly
+     *
+     * <p>Every object is removed through {@link #removeObjectQuietly(String, String, Bucket)}, so a
+     * failure of one object does not prevent the others from being removed.</p>
+     *
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param objectKeys The object key identifiers, nothing happens when all of them are blank
+     */
+    default void removeObjectsQuietly(@Nullable String pathPrefix, @Nullable String... objectKeys) {
+        removeObjectsQuietly(null, pathPrefix, objectKeys);
+    }
+
+    /**
+     * Removes objects in the given bucket quietly
+     *
+     * <p>Every object is removed through {@link #removeObjectQuietly(String, String, Bucket)}, so a
+     * failure of one object does not prevent the others from being removed.</p>
+     *
+     * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param objectKeys The object key identifiers, nothing happens when all of them are blank
+     */
+    default void removeObjectsQuietly(@Nullable Bucket bucket, @Nullable String pathPrefix, @Nullable String... objectKeys) {
+        if (StringUtils.isAllBlank(objectKeys)) {
+            return;
+        }
+        for (String objectKey : objectKeys) {
+            removeObjectQuietly(objectKey, pathPrefix, bucket);
         }
     }
 
