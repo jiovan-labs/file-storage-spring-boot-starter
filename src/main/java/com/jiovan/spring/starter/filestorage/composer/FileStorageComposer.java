@@ -202,7 +202,7 @@ public interface FileStorageComposer {
             return null;
         }
         try (ByteArrayInputStream stream = new ByteArrayInputStream(content)) {
-            return uploadObject(stream, extension, pathPrefix, metadataProvider, bucket);
+            return uploadObject(stream, content.length, extension, pathPrefix, metadataProvider, bucket);
         } catch (Exception ex) {
             throw new FileStorageException(ex);
         }
@@ -313,7 +313,7 @@ public interface FileStorageComposer {
             return null;
         }
         try (FileInputStream stream = new FileInputStream(content)) {
-            return uploadObject(stream, ObjectUtils.getIfNull(extension, FilenameUtils.getExtension(content.getName())), pathPrefix, metadataProvider, bucket);
+            return uploadObject(stream, content.length(), ObjectUtils.getIfNull(extension, FilenameUtils.getExtension(content.getName())), pathPrefix, metadataProvider, bucket);
         } catch (Exception ex) {
             throw new FileStorageException(ex);
         }
@@ -432,8 +432,9 @@ public interface FileStorageComposer {
             return null;
         }
         Charset charsetAlias = ObjectUtils.getIfNull(contentCharset, StandardCharsets.UTF_8);
-        try (ByteArrayInputStream stream = new ByteArrayInputStream(content.getBytes(charsetAlias))) {
-            return uploadObject(stream, extension, pathPrefix, metadataProvider, bucket);
+        byte[] contentBytes = content.getBytes(charsetAlias);
+        try (ByteArrayInputStream stream = new ByteArrayInputStream(contentBytes)) {
+            return uploadObject(stream, contentBytes.length, extension, pathPrefix, metadataProvider, bucket);
         } catch (Exception ex) {
             throw new FileStorageException(ex);
         }
@@ -443,72 +444,78 @@ public interface FileStorageComposer {
      * Returns an object key by uploading an input stream to the configured bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      *
      * @return an object key by uploading an input stream
      */
-    default String uploadObject(@Nullable InputStream content, @Nullable String extension) throws FileStorageException {
-        return uploadObject(content, extension, (Bucket) null);
+    default String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension) throws FileStorageException {
+        return uploadObject(content, contentLength, extension, (Bucket) null);
     }
 
     /**
      * Returns an object key by uploading an input stream to the given bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
      *
      * @return an object key by uploading an input stream
      */
-    default String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable Bucket bucket) throws FileStorageException {
-        return uploadObject(content, extension, null, null, bucket);
+    default String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable Bucket bucket) throws FileStorageException {
+        return uploadObject(content, contentLength, extension, null, null, bucket);
     }
 
     /**
      * Returns an object key by uploading an input stream to the configured bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
      *
      * @return an object key by uploading an input stream
      */
-    default String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
-        return uploadObject(content, extension, pathPrefix, (Bucket) null);
+    default String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix) throws FileStorageException {
+        return uploadObject(content, contentLength, extension, pathPrefix, (Bucket) null);
     }
 
     /**
      * Returns an object key by uploading an input stream to the given bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
      * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
      *
      * @return an object key by uploading an input stream
      */
-    default String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
-        return uploadObject(content, extension, pathPrefix, null, bucket);
+    default String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
+        return uploadObject(content, contentLength, extension, pathPrefix, null, bucket);
     }
 
     /**
      * Returns an object key by uploading an input stream to the configured bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
      * @param metadataProvider The metadata provider for prepared put request, the source depends on the storage type, can be null
      *
      * @return an object key by uploading an input stream
      */
-    default String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
-        return uploadObject(content, extension, pathPrefix, metadataProvider, null);
+    default String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider) throws FileStorageException {
+        return uploadObject(content, contentLength, extension, pathPrefix, metadataProvider, null);
     }
 
     /**
      * Returns an object key by uploading an input stream to the given bucket
      *
      * @param content The object input stream content
+     * @param contentLength The exact total length of the input stream
      * @param extension The file extension, will be lowercased
      * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
      * @param metadataProvider The metadata provider for prepared put request, the source depends on the storage type, can be null
@@ -516,7 +523,7 @@ public interface FileStorageComposer {
      *
      * @return an object key by uploading an input stream
      */
-    String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException;
+    String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException;
 
     /**
      * Returns an input stream by downloading an object in the configured bucket

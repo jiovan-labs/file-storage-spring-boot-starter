@@ -110,7 +110,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
         if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return false;
         }
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return false;
         }
@@ -125,12 +125,12 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     @SuppressWarnings("DuplicatedCode")
-    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
+    public String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
         String bucketName = FileObjectStorageUtils.resolveBucketName(bucket, getDefaultBucket());
         if (content == null || StringUtils.isBlank(bucketName)) {
             return null;
         }
-        String serialId = JdkUuidGenerator.getRandomId();
+        String serialId = JdkUuidGenerator.getPopularId();
         LocalDate currentDate = LocalDateWraps.getCurrentDate();
         String objectKey = FileObjectStorageUtils.buildObjectKey(serialId, extension, concatDate, currentDate);
         String objectPath = FileObjectStorageUtils.buildObjectPath(serialId, extension, concatDate, currentDate, pathPrefix);
@@ -139,7 +139,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             if (metadataProvider != null) {
                 metadataProvider.accept(headers);
             }
-            PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectPath).stream(content, -1L, -1L).headers(headers).build();
+            PutObjectArgs objectArgs = PutObjectArgs.builder().bucket(bucketName).object(objectPath).stream(content, contentLength, -1L).headers(headers).build();
             minioClient.putObject(objectArgs);
             if (publishEvent) {
                 applicationEventPublisher.publishEvent(new FileStorageUploadedEvent(objectKey, pathPrefix, FileStorageType.MINIO, Bucket.ofNullable(bucketName)));
@@ -156,7 +156,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
         if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return null;
         }
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
         }
@@ -175,7 +175,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
         if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return;
         }
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return;
         }
@@ -197,7 +197,7 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
         if (StringUtils.isAnyBlank(objectKey, bucketName)) {
             return null;
         }
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
         }

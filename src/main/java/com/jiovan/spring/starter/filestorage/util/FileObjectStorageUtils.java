@@ -65,7 +65,7 @@ public abstract class FileObjectStorageUtils {
             builder.append(LocalDateWraps.formatDate(ObjectUtils.getIfNull(date, LocalDateWraps.getCurrentDate()), TemporalFormatConst.RAW_YYYYMMDD));
             builder.append(CharVariantConst.HYPHEN);
         }
-        builder.append(StringUtils.defaultIfBlank(serialId, JdkUuidGenerator.getRandomId()));
+        builder.append(StringUtils.defaultIfBlank(serialId, JdkUuidGenerator.getPopularId()));
         StringUtilsWraps.ifNotBlank(FilenamePlainWraps.removeExtensionDot(extension), item -> builder.append(CharVariantConst.HYPHEN).append(item.toLowerCase()));
         return builder.toString();
     }
@@ -98,7 +98,7 @@ public abstract class FileObjectStorageUtils {
             builder.append(LocalDateWraps.formatDate(ObjectUtils.getIfNull(date, LocalDateWraps.getCurrentDate()), TemporalFormatConst.EUR_YYYYMMDD));
             builder.append(CharVariantConst.SLASH);
         }
-        builder.append(StringUtils.defaultIfBlank(serialId, JdkUuidGenerator.getRandomId()));
+        builder.append(StringUtils.defaultIfBlank(serialId, JdkUuidGenerator.getPopularId()));
         StringUtilsWraps.ifNotBlank(FilenamePlainWraps.removeExtensionDot(extension), item -> builder.append(CharVariantConst.DOT).append(item.toLowerCase()));
         return builder.toString();
     }
@@ -138,35 +138,35 @@ public abstract class FileObjectStorageUtils {
     }
 
     /**
-     * Returns the object path reconstructed from the given object key without a path prefix
+     * Returns the object path resolved from the given object key without a path prefix
      *
      * @param objectKey the object key identifier carrying an optional date segment and extension
      *
-     * @return the reconstructed object path, or {@code null} if the object key is blank or has too many segments
+     * @return the resolved object path, or {@code null} if the object key is blank or has too many segments
      */
     @Nullable
-    public static String recurObjectPath(@Nullable String objectKey) {
-        return recurObjectPath(objectKey, null);
+    public static String resolveObjectPath(@Nullable String objectKey) {
+        return resolveObjectPath(objectKey, null);
     }
 
     /**
-     * Returns a reoccurred object path from the given file key
+     * Returns the object path resolved from the given object key
      * <p>
      * Without the start slash
      *
      * <pre>
-     *     FileObjectStorageUtils.recurObjectPath("20250816-1234567890-jpg", "/avatar") = "avatar/2025/08/16/1234567890.jpg";
-     *     FileObjectStorageUtils.recurObjectPath("1234567890-gif", "avatar") = "avatar/1234567890.gif";
-     *     FileObjectStorageUtils.recurObjectPath("1234567890", null) = "1234567890";
+     *     FileObjectStorageUtils.resolveObjectPath("20250816-1234567890-jpg", "/avatar") = "avatar/2025/08/16/1234567890.jpg";
+     *     FileObjectStorageUtils.resolveObjectPath("1234567890-gif", "avatar") = "avatar/1234567890.gif";
+     *     FileObjectStorageUtils.resolveObjectPath("1234567890", null) = "1234567890";
      * </pre>
      *
      * @param objectKey The object key identifier
      * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
      *
-     * @return a reoccurred object path from the given file key
+     * @return the resolved object path, or {@code null} if the object key is blank or has too many segments
      */
     @Nullable
-    public static String recurObjectPath(@Nullable String objectKey, @Nullable String pathPrefix) {
+    public static String resolveObjectPath(@Nullable String objectKey, @Nullable String pathPrefix) {
         if (StringUtils.isBlank(objectKey) || StringUtils.countMatches(objectKey, CharVariantConst.HYPHEN) > 2) {
             return null;
         }

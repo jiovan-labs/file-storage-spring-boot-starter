@@ -93,7 +93,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public boolean existsObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) {
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return false;
         }
@@ -106,11 +106,11 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     }
 
     @Override
-    public String uploadObject(@Nullable InputStream content, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
+    public String uploadObject(@Nullable InputStream content, long contentLength, @Nullable String extension, @Nullable String pathPrefix, @Nullable Consumer<Object> metadataProvider, @Nullable Bucket bucket) throws FileStorageException {
         if (content == null) {
             return null;
         }
-        String serialId = JdkUuidGenerator.getRandomId();
+        String serialId = JdkUuidGenerator.getPopularId();
         LocalDate currentDate = LocalDateWraps.getCurrentDate();
         String objectKey = FileObjectStorageUtils.buildObjectKey(serialId, extension, concatDate, currentDate);
         String objectPath = FileObjectStorageUtils.buildObjectPath(serialId, extension, concatDate, currentDate, pathPrefix);
@@ -129,7 +129,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public InputStream downloadObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
         }
@@ -144,7 +144,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
     @Override
     @SuppressWarnings("DataFlowIssue")
     public void removeObject(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) throws FileStorageException {
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return;
         }
@@ -161,7 +161,7 @@ public class LocalFileStorageComposer implements FileStorageComposer, Applicatio
 
     @Override
     public String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket) {
-        String objectPath = FileObjectStorageUtils.recurObjectPath(objectKey, pathPrefix);
+        String objectPath = FileObjectStorageUtils.resolveObjectPath(objectKey, pathPrefix);
         if (StringUtils.isBlank(objectPath)) {
             return null;
         }
