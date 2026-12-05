@@ -201,20 +201,25 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
         if (StringUtils.isBlank(objectPath)) {
             return null;
         }
-        if (DurationUtilsWraps.isNotPositive(expiration)) {
-            String endpoint = StringUtilsWraps.removeStartIgnoreCase(properties.getEndpoint(), InetProtocolType.HTTP.getValueWithDelimiter(), InetProtocolType.HTTPS.getValueWithDelimiter());
-            if (!StringUtils.contains(endpoint, CharVariantConst.COLON)) {
-                endpoint = StringUtils.join(endpoint, CharVariantConst.COLON, ObjectUtils.getIfNull(properties.getPort(), 9000));
-            }
-            return FileObjectStorageUtils.buildObjectUrl(FileStorageType.MINIO, objectPath, properties.getDomain(), endpoint, bucketName, BooleanUtils.isTrue(properties.getSslEnabled()));
+        if (BooleanUtils.isNotTrue(properties.getPresignUrl()) || DurationUtilsWraps.isNotPositive(expiration)) {
+            return buildEndpointUrl(objectPath, bucketName);
         }
         try {
             GetPresignedObjectUrlArgs objectArgs = GetPresignedObjectUrlArgs.builder().bucket(bucketName).object(objectPath).method(Http.Method.GET).expiry(DurationUtilsWraps.toSecondsInteger(expiration)).build();
-            String url = minioClient.getPresignedObjectUrl(objectArgs);
-            return StringUtils.isBlank(properties.getDomain()) ? url : UriUtilsWraps.replaceSchemaHostPort(url, properties.getDomain());
+            return minioClient.getPresignedObjectUrl(objectArgs);
         } catch (Exception ignored) {
         }
         return null;
+    }
+
+    @Override
+    public String getExternalObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket) {
+        String url = getObjectUrl(objectKey, pathPrefix, expiration, bucket);
+        boolean secureHttp = BooleanUtils.isTrue(properties.getSslEnabled());
+        // the path of the domain is kept as a prefix, so the storage can be published under a sub
+        // path of an existing site, e.g. https://files.example.com/files
+        String domain = UriUtilsWraps.getDomain(properties.getDomain(), secureHttp);
+        return UriUtilsWraps.replaceSchemaHostPortPath(url, domain);
     }
 
     @Override
@@ -236,5 +241,25 @@ public class MinioFileStorageComposer implements FileStorageComposer, Applicatio
             } catch (Exception ignored) {
             }
         }
+    }
+
+    /**
+     * Build the url of the given object on the endpoint, which is used for internal visits
+     * <p>
+     * No signature is appended, so the url is only accessible when the bucket allows anonymous
+     * {@code s3:GetObject} access
+     *
+     * @param objectPath The object path
+     * @param bucketName The bucket name
+     *
+     * @return The url of the given object on the endpoint
+     */
+    @Nullable
+    private String buildEndpointUrl(@Nonnull String objectPath, @Nonnull String bucketName) {
+        String endpoint = StringUtilsWraps.removeStartIgnoreCase(properties.getEndpoint(), InetProtocolType.HTTP.getValueWithDelimiter(), InetProtocolType.HTTPS.getValueWithDelimiter());
+        if (!StringUtils.contains(endpoint, CharVariantConst.COLON)) {
+            endpoint = StringUtils.join(endpoint, CharVariantConst.COLON, ObjectUtils.getIfNull(properties.getPort(), 9000));
+        }
+        return FileObjectStorageUtils.buildObjectUrl(FileStorageType.MINIO, objectPath, null, endpoint, bucketName, BooleanUtils.isTrue(properties.getSslEnabled()));
     }
 }

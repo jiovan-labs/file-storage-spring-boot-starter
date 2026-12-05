@@ -734,6 +734,62 @@ public interface FileStorageComposer {
     String getObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket);
 
     /**
+     * Returns the object access URL for external visits in the configured bucket
+     *
+     * @param objectKey The object key identifier
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     *
+     * @return the object access URL for external visits
+     */
+    default String getExternalObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix) {
+        return getExternalObjectUrl(objectKey, pathPrefix, null, null);
+    }
+
+    /**
+     * Returns the object access URL for external visits in the given bucket
+     *
+     * @param objectKey The object key identifier
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
+     *
+     * @return the object access URL for external visits
+     */
+    default String getExternalObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Bucket bucket) {
+        return getExternalObjectUrl(objectKey, pathPrefix, null, bucket);
+    }
+
+    /**
+     * Returns the object access URL for external visits in the configured bucket
+     *
+     * @param objectKey The object key identifier
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param expiration The expiration for the generated url, if {@code null}, the permanent url will be used
+     *
+     * @return the object access URL for external visits
+     */
+    default String getExternalObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration) {
+        return getExternalObjectUrl(objectKey, pathPrefix, expiration, null);
+    }
+
+    /**
+     * Returns the object access URL for external visits in the given bucket
+     * <p>
+     * The url is meant to be visited by end users, so the public domain of the storage is used when
+     * one is configured, otherwise it is identical to
+     * {@link #getObjectUrl(String, String, Duration, Bucket)}
+     *
+     * @param objectKey The object key identifier
+     * @param pathPrefix The prefix before the filename, usually the category or the owner, can be null
+     * @param expiration The expiration for the generated url, if {@code null}, the permanent url will be used
+     * @param bucket The target bucket, when {@code null} or blank the configured bucket will be used
+     *
+     * @return the object access URL for external visits
+     */
+    default String getExternalObjectUrl(@Nullable String objectKey, @Nullable String pathPrefix, @Nullable Duration expiration, @Nullable Bucket bucket) {
+        return getObjectUrl(objectKey, pathPrefix, expiration, bucket);
+    }
+
+    /**
      * Returns the raw storage client
      *
      * @return the raw storage client
